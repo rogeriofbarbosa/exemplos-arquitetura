@@ -41,6 +41,9 @@ jobs:
       - name: Exportar o site estático
         run: |
           mkdir -p "$RUNNER_TEMP/site"
+          # A imagem roda como o usuário 65532; a pasta é do usuário do runner. Sem isto, o export
+          # falha com AccessDeniedException no Linux (no Docker Desktop do macOS não aparece).
+          chmod a+rwx "$RUNNER_TEMP/site"
           docker run --rm \
             -v "$GITHUB_WORKSPACE/$MODELO":/usr/local/structurizr:ro \
             -v "$RUNNER_TEMP/site":/out \
