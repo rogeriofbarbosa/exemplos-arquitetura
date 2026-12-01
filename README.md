@@ -26,6 +26,12 @@ Pasta: [`arch-as-code/arquitetura-demo/`](arch-as-code/arquitetura-demo/README.m
 | Visão ArchiMate de motivação | [`archimate/motivacao.puml`](arch-as-code/arquitetura-demo/archimate/motivacao.puml) |
 | Modelos para copiar | [DDA](arch-as-code/arquitetura-demo/templates/dda.md) · [RDA](arch-as-code/arquitetura-demo/templates/rda.md) |
 | Diagramas gerados (não editar) | [`dda/diagramas/`](arch-as-code/arquitetura-demo/dda/diagramas/) |
+| **Diagramas interativos (Structurizr, online)** | [Contexto](https://rogeriofbarbosa.github.io/exemplos-arquitetura/?diagram=Contexto) · [Contêineres](https://rogeriofbarbosa.github.io/exemplos-arquitetura/?diagram=Conteineres) · [Integrações](https://rogeriofbarbosa.github.io/exemplos-arquitetura/?diagram=Integracoes) · [Domínios](https://rogeriofbarbosa.github.io/exemplos-arquitetura/?diagram=Dominios) · [Componentes](https://rogeriofbarbosa.github.io/exemplos-arquitetura/?diagram=DominiosComponentes) · [Uso](https://rogeriofbarbosa.github.io/exemplos-arquitetura/?diagram=DominiosUso) · [Integrações por domínio](https://rogeriofbarbosa.github.io/exemplos-arquitetura/?diagram=DominiosIntegracoes) · [Produção](https://rogeriofbarbosa.github.io/exemplos-arquitetura/?diagram=Producao) |
+
+Os diagramas online são gerados do `workspace.dsl` a cada push, por
+[este workflow](.github/workflows/structurizr-pages.yml). Clique duplo num elemento aprofunda, `i`
+mostra a legenda e `?` lista os atalhos. O DDA e os RDAs não vão para essa página: leia-os pelos
+links acima.
 
 Para ver o modelo, o DDA e os RDAs juntos no navegador (requer Docker):
 

@@ -1,0 +1,64 @@
+# Publica no GitHub Pages os diagramas C4 interativos do modelo em arch-as-code/arquitetura-demo.
+#
+# Usa o export "static" da imagem oficial structurizr/structurizr (a mesma de scripts/structurizr.sh).
+# Esse export leva SÓ os diagramas: o DDA e os RDAs continuam sendo lidos no próprio GitHub.
+#
+# Pré-requisito, uma vez só: Settings → Pages → Build and deployment → Source: "GitHub Actions".
+name: Diagramas Structurizr no Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "arch-as-code/arquitetura-demo/workspace.dsl"
+      - ".github/workflows/structurizr-pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  MODELO: arch-as-code/arquitetura-demo
+  IMAGEM: structurizr/structurizr:latest
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Validar o workspace.dsl
+        run: |
+          docker run --rm -v "$GITHUB_WORKSPACE/$MODELO":/usr/local/structurizr:ro "$IMAGEM" \
+            validate -workspace /usr/local/structurizr/workspace.dsl
+
+      - name: Exportar o site estático
+        run: |
+          mkdir -p "$RUNNER_TEMP/site"
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE/$MODELO":/usr/local/structurizr:ro \
+            -v "$RUNNER_TEMP/site":/out \
+            "$IMAGEM" export -workspace /usr/local/structurizr/workspace.dsl -format static -output /out
+          test -f "$RUNNER_TEMP/site/index.html"
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: ${{ runner.temp }}/site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5
