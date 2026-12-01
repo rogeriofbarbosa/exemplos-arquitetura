@@ -1,0 +1,98 @@
+// Vocabulário do modelo: tipos de elemento, de relação e de nó de implantação, cores e etiquetas.
+//
+// Modelo C4 de EXEMPLO em LikeC4. Sistema fictício ("Plataforma Exemplo"): plataforma B2B
+// multi-tenant com painel web, app móvel, API em monólito modular, serviço de relatórios em PDF e
+// banco relacional. Nomes, domínios, fornecedores e topologia são genéricos; servem para mostrar o
+// MÉTODO, não um produto.
+//
+// Fonte de verdade: os arquivos .c4 desta pasta. As visões derivam do modelo; o layout é gerado.
+
+specification {
+  color azulPessoa #1f3a5f
+  color azulSistema #2f6690
+  color azulConteiner #3a7ca5
+  color azulComponente #5fa8d3
+  color cinzaExterno #8d99ae
+  color roxoPrincipal #534AB7
+  color verdeSuporte #0F6E56
+  color cinzaGenerico #5F5E5A
+  color areiaVizinho #b8b4a6
+
+  // C4
+  element pessoa {
+    notation "Pessoa"
+    style {
+      shape person
+      color azulPessoa
+    }
+  }
+  element sistema {
+    notation "Sistema de software"
+    style {
+      color azulSistema
+    }
+  }
+  element sistemaExterno {
+    notation "Sistema externo"
+    style {
+      color cinzaExterno
+    }
+  }
+  element conteiner {
+    notation "Contêiner"
+    style {
+      color azulConteiner
+    }
+  }
+  element componente {
+    notation "Componente"
+    style {
+      color azulComponente
+    }
+  }
+
+  // Mapa de domínios do negócio (espaço do problema; não é contêiner nem componente).
+  element dominio {
+    notation "Domínio"
+    style {
+      shape rectangle
+    }
+  }
+
+  tag proposto {
+    color #7d7bd1
+  }
+  tag futuro {
+    color #8d99ae
+  }
+  tag principal {
+    color #534AB7
+  }
+  tag suporte {
+    color #0F6E56
+  }
+  tag generico {
+    color #5F5E5A
+  }
+
+  // Entre domínios e entre componentes, a seta cheia lê-se "depende de".
+  relationship dependencia {
+    line solid
+    notation "Depende de"
+  }
+  // Fato registrado pela organização, sem integração.
+  relationship fato {
+    line dashed
+    notation "Fato registrado, sem integração"
+  }
+
+  deploymentNode ambiente {
+    notation "Ambiente"
+  }
+  deploymentNode no {
+    notation "Nó de implantação"
+  }
+  deploymentNode infra {
+    notation "Nó de infraestrutura"
+  }
+}

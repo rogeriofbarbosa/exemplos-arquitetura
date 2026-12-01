@@ -1,0 +1,114 @@
+// Visões. Em texto se controla o que entra em cada visão e a direção do layout; o desenho é
+// gerado. Visão com muitas setas saindo da mesma caixa fica ilegível em qualquer layout automático:
+// a resposta é dividir a visão.
+//
+// O identificador da visão (contexto, conteineres...) é o que o DDA usa para embuti-la: uma imagem
+// `diagramas/c4/<id>.png` no Markdown vira, no site, a visão interativa `<id>`.
+
+views {
+
+  // Porta de entrada do explorador: o panorama, com o sistema, quem o usa, os sistemas externos e
+  // o mapa de domínios como uma caixa (clique para abrir).
+  view index {
+    title 'Panorama'
+    description 'Ponto de partida: o sistema, quem o usa, os sistemas externos e o mapa de domínios do negócio.'
+    include *
+    autoLayout LeftRight 120 200
+  }
+
+  view contexto {
+    title 'Contexto'
+    description 'Quem usa a Plataforma Exemplo e com que sistemas externos ela fala. Tracejado: planejado.'
+    include *
+    exclude dominios
+    autoLayout LeftRight 120 200
+  }
+
+  view conteineres of exemplo {
+    title 'Contêineres'
+    description 'Os cinco contêineres e quem os usa. As integrações externas estão na visão Integrações.'
+    include
+      exemplo,
+      exemplo.*,
+      element.kind = pessoa
+    exclude
+      mensageria, email, objetos, ia, sso
+    autoLayout LeftRight 120 200
+  }
+
+  view integracoes of exemplo.api {
+    title 'Integrações'
+    description 'A API e os sistemas externos com que ela fala, um por integração.'
+    include
+      exemplo.api,
+      mensageria,
+      email,
+      objetos,
+      ia,
+      sso,
+      gestor
+    autoLayout LeftRight 120 200
+  }
+
+  view dominios of dominios {
+    title 'Mapa de domínios do negócio'
+    description 'Três domínios principais (roxo), dois de suporte (verde), quatro genéricos (cinza) e um domínio vizinho. Seta cheia: depende de. Tracejada: fato registrado pela organização, sem integração. Os genéricos são usados por todos; só a dependência de Privacidade aparece.'
+    include dominios.*
+    autoLayout TopBottom 110 160
+  }
+
+  view dominiosComponentes of exemplo.api {
+    title 'Componentes de domínio'
+    description 'Os domínios como componentes da API e as dependências entre eles.'
+    include
+      exemplo.api,
+      exemplo.api.*
+    autoLayout TopBottom 110 160
+  }
+
+  view dominiosUso of exemplo.api {
+    title 'Quem usa cada componente'
+    description 'Quem usa cada componente de domínio (painel web e app móvel).'
+    include
+      exemplo.api,
+      exemplo.web,
+      exemplo.app,
+      exemplo.api.coleta,
+      exemplo.api.analise,
+      exemplo.api.planos,
+      exemplo.api.cadastro,
+      exemplo.api.atendimento,
+      exemplo.api.identidade,
+      exemplo.api.privacidade
+    exclude
+      * -> * where kind is dependencia
+    autoLayout TopBottom 110 160
+  }
+
+  view dominiosIntegracoes of exemplo.api {
+    title 'O que cada componente usa fora da API'
+    description 'O que cada componente de domínio usa fora da API (banco, relatórios e sistemas externos). As dependências entre componentes estão na visão Componentes de domínio.'
+    include
+      exemplo.api,
+      exemplo.api.*,
+      exemplo.db,
+      exemplo.relatorios,
+      mensageria,
+      email,
+      objetos,
+      ia,
+      sso
+    exclude
+      * -> * where kind is dependencia,
+      // A entrega por webhook chega à API, não a um componente: está na visão Integrações.
+      mensageria -> exemplo.api
+    autoLayout TopBottom 110 160
+  }
+
+  deployment view producao {
+    title 'Produção'
+    description 'Onde cada contêiner roda em produção (topologia genérica).'
+    include producao.**
+    autoLayout LeftRight 120 200
+  }
+}

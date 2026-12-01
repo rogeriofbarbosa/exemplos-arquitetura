@@ -11,7 +11,7 @@
 **Data:** AAAA-MM-DD · **Responsável:** nome (redação assistida por quem)
 **Projetos afetados:** os que o documento descreve.
 
-> **Modelo de DDA, versão 2.0 (outubro de 2026).** Adaptação prática da ISO/IEC/IEEE 42010:2022, do arc42 e do C4, com convenções próprias. Não é declaração de conformidade normativa. Este arquivo vive em `dda/` e é importado pelo Structurizr: só Markdown nesta pasta, sem README. Diagramas entram como imagem SVG gerada, por caminho relativo dentro de `dda/`; a sintaxe `embed:` do Structurizr não se usa, porque fora dele vira imagem quebrada. Sem travessão à inglesa: vírgula, dois-pontos ou parênteses.
+> **Modelo de DDA, versão 2.0 (outubro de 2026).** Adaptação prática da ISO/IEC/IEEE 42010:2022, do arc42 e do C4, com convenções próprias. Não é declaração de conformidade normativa. Este arquivo vive em `dda/` e é publicado pelo site de arquitetura, que publica todo Markdown desta pasta: só documentos aqui, sem README, e o título da página é o primeiro `# `. Diagramas entram como imagem gerada, por caminho relativo dentro de `dda/`; a imagem de uma visão C4, `diagramas/c4/<visão>.png`, aparece como imagem no GitHub e vira a visão interativa no site. Sem travessão à inglesa: vírgula, dois-pontos ou parênteses.
 >
 > **Como usar:** substitua os campos por dados objetivos. Não apague seção crítica por estar incompleta: registre **Pendente**, responsável e prazo. Use **N/A com justificativa** quando não se aplicar. Diagrama sem legenda, escopo, versão, autor e identificador não é evidência. Diferencie AS-IS, TO-BE e transição. Vincule cada afirmação decisiva a requisito, evidência, contrato, teste, código, painel ou RDA. Segredo nunca entra aqui. Valor exemplificativo não é requisito.
 

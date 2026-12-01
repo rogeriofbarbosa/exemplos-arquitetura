@@ -1,0 +1,444 @@
+// O modelo: pessoas, sistemas, contêineres, componentes, domínios e as relações entre eles.
+//
+// Os domínios do negócio aparecem duas vezes, de propósito:
+// - como ELEMENTOS próprios (tipo `dominio`) na visão `dominios`: domínio é espaço do problema;
+// - como COMPONENTES da API (etiqueta #proposto), para derivar as visões de componentes, de uso e
+//   de integração. Premissa do exemplo: uma API só (monólito modular).
+//
+// O metadado `codigo` de cada contêiner aponta para a raiz do código que o realiza (aqui, caminhos
+// ilustrativos de um monorepo fictício).
+
+model {
+  gestor = pessoa 'Gestor do cliente' {
+    description 'Administra a conta da empresa cliente: estrutura, usuários e ciclos de trabalho.'
+  }
+  analista = pessoa 'Analista' {
+    description 'Conduz a análise e acompanha os planos.'
+  }
+  executivo = pessoa 'Leitor executivo' {
+    description 'Lê painéis e relatórios.'
+  }
+  admin = pessoa 'Administrador da plataforma' {
+    description 'Operação da plataforma (todas as contas).'
+  }
+  participante = pessoa 'Participante' {
+    description 'Responde às coletas pelo app móvel, a partir de um convite.'
+  }
+
+  exemplo = sistema 'Plataforma Exemplo' {
+    description 'Plataforma B2B multi-tenant: coleta de dados, análise, planos de ação e relatórios em PDF.'
+
+    web = conteiner 'Painel web' {
+      technology 'React, Vite, TypeScript'
+      description 'Telas dos papéis da empresa cliente e do administrador. Servido como site estático por CDN.'
+      metadata {
+        codigo 'apps/web'
+      }
+      style {
+        shape browser
+      }
+    }
+    app = conteiner 'App móvel' {
+      technology 'Flutter, Dart'
+      description 'Responde às coletas; abre pelo link do convite (deep link).'
+      metadata {
+        codigo 'apps/mobile'
+      }
+      style {
+        shape mobile
+      }
+    }
+    api = conteiner 'API' {
+      technology 'Node.js, TypeScript, ORM'
+      description 'Autenticação, regras de negócio, isolamento por tenant, integrações e montagem dos dados dos relatórios.'
+      metadata {
+        codigo 'services/api'
+      }
+
+      // Domínios representados como componentes da API (proposta do exemplo).
+      coleta = componente 'Coleta de dados' {
+        #proposto #principal
+        technology 'Módulo de domínio principal'
+        description 'Convites, formulários e respostas; agregação com piso mínimo de participantes.'
+        style {
+          color roxoPrincipal
+          border dashed
+        }
+      }
+      analise = componente 'Análise' {
+        #proposto #principal
+        technology 'Módulo de domínio principal'
+        description 'Transforma o que foi coletado em achados priorizados, com apoio de IA.'
+        style {
+          color roxoPrincipal
+          border dashed
+        }
+      }
+      planos = componente 'Planos e acompanhamento' {
+        #proposto #principal
+        technology 'Módulo de domínio principal'
+        description 'Planos de ação, responsáveis, prazos, evidências e revisão.'
+        style {
+          color roxoPrincipal
+          border dashed
+        }
+      }
+      cadastro = componente 'Cadastro organizacional' {
+        #proposto #suporte
+        technology 'Módulo de domínio de suporte'
+        description 'Empresa, unidades, áreas, grupos e pessoas.'
+        style {
+          color verdeSuporte
+          border dashed
+        }
+      }
+      atendimento = componente 'Atendimento' {
+        #proposto #suporte
+        technology 'Módulo de domínio de suporte'
+        description 'Solicitações dos clientes e seu tratamento.'
+        style {
+          color verdeSuporte
+          border dashed
+        }
+      }
+      identidade = componente 'Identidade e acesso' {
+        #proposto #generico
+        technology 'Módulo genérico'
+        description 'Usuário, papel, sessão, MFA.'
+        style {
+          color cinzaGenerico
+          border dashed
+        }
+      }
+      privacidade = componente 'Privacidade e consentimento' {
+        #proposto #generico
+        technology 'Módulo genérico'
+        description 'Termos, política e aceite.'
+        style {
+          color cinzaGenerico
+          border dashed
+        }
+      }
+      auditoria = componente 'Registro de auditoria' {
+        #proposto #generico
+        technology 'Módulo genérico'
+        description 'Quem fez o quê e quando; usado por todos.'
+        style {
+          color cinzaGenerico
+          border dashed
+        }
+      }
+      notificacoes = componente 'Notificações' {
+        #proposto #generico
+        technology 'Módulo genérico'
+        description 'Avisos por e-mail e por mensageria.'
+        style {
+          color cinzaGenerico
+          border dashed
+        }
+      }
+    }
+    relatorios = conteiner 'Serviço de relatórios' {
+      technology 'Python, FastAPI'
+      description 'Renderiza PDFs a partir dos dados que a API monta. Roda na mesma imagem da API, em porta interna.'
+      metadata {
+        codigo 'services/reports'
+      }
+    }
+    db = conteiner 'Banco de dados' {
+      technology 'PostgreSQL'
+      description 'Sistema de registro. Isolamento por tenant com Row-Level Security; trilha de auditoria append-only.'
+      metadata {
+        codigo 'services/api/db'
+      }
+      style {
+        shape storage
+      }
+    }
+  }
+
+  mensageria = sistemaExterno 'Provedor de mensageria' {
+    description 'Canal de conversa com os usuários (chat). O número é transporte, não identidade.'
+  }
+  email = sistemaExterno 'Provedor de e-mail' {
+    description 'E-mail transacional (convites, avisos).'
+  }
+  objetos = sistemaExterno 'Armazenamento de objetos' {
+    description 'Arquivos e evidências por tenant.'
+  }
+  ia = sistemaExterno 'Provedor de IA' {
+    description 'Modelo de linguagem e transcrição de voz, atrás de uma porta (adaptador trocável).'
+  }
+  sso = sistemaExterno 'Provedor de identidade corporativa' {
+    #futuro
+    description 'SSO da empresa cliente (OIDC ou SAML). Planejado; ainda não integrado no exemplo.'
+    style {
+      border dashed
+    }
+  }
+
+  // Pessoas e o sistema
+  gestor -> exemplo.web 'Usa' {
+    technology 'HTTPS'
+  }
+  analista -> exemplo.web 'Usa' {
+    technology 'HTTPS'
+  }
+  executivo -> exemplo.web 'Usa' {
+    technology 'HTTPS'
+  }
+  admin -> exemplo.web 'Usa' {
+    technology 'HTTPS'
+  }
+  participante -> exemplo.app 'Responde pelo convite' {
+    technology 'Deep link'
+  }
+  gestor -> mensageria 'Conversa com o assistente' {
+    technology 'Chat'
+  }
+
+  // Dentro do sistema
+  exemplo.web -> exemplo.api 'Chama' {
+    technology 'JSON sobre HTTPS'
+  }
+  exemplo.app -> exemplo.api 'Chama' {
+    technology 'JSON sobre HTTPS'
+  }
+  exemplo.api -> exemplo.db 'Lê e escreve' {
+    technology 'SQL, com RLS'
+  }
+  exemplo.api -> exemplo.relatorios 'Pede o PDF' {
+    technology 'HTTP interno'
+  }
+
+  // Sistemas externos
+  exemplo.api -> mensageria 'Envia mensagens' {
+    technology 'API REST'
+  }
+  mensageria -> exemplo.api 'Entrega as mensagens recebidas' {
+    technology 'Webhook'
+  }
+  exemplo.api -> email 'Envia e-mail' {
+    technology 'HTTPS'
+  }
+  exemplo.api -> objetos 'Guarda e lê arquivos' {
+    technology 'SDK'
+  }
+  exemplo.api -> ia 'Chama o modelo e transcreve voz' {
+    technology 'HTTPS'
+  }
+  exemplo.api -> sso 'Federa a autenticação (planejado)' {
+    #futuro
+    technology 'OIDC'
+  }
+
+  // Domínios como componentes da API. Entre componentes, a seta cheia é "depende de".
+  // Registro de auditoria e Identidade e acesso são usados por todos: só aparecem onde a relação é de domínio.
+  exemplo.api.analise -[dependencia]-> exemplo.api.coleta 'Recebe os dados agregados' {
+    technology 'Chamada em processo'
+  }
+  exemplo.api.planos -[dependencia]-> exemplo.api.analise 'Recebe os achados priorizados' {
+    technology 'Chamada em processo'
+  }
+  exemplo.api.coleta -[dependencia]-> exemplo.api.cadastro 'Público e recortes' {
+    technology 'Chamada em processo'
+  }
+  exemplo.api.analise -[dependencia]-> exemplo.api.cadastro 'Grupos analisados' {
+    technology 'Chamada em processo'
+  }
+  exemplo.api.planos -[dependencia]-> exemplo.api.cadastro 'Responsáveis e áreas' {
+    technology 'Chamada em processo'
+  }
+  exemplo.api.atendimento -[dependencia]-> exemplo.api.cadastro 'Empresa e solicitante' {
+    technology 'Chamada em processo'
+  }
+  exemplo.api.privacidade -[dependencia]-> exemplo.api.identidade 'Titular do aceite' {
+    technology 'Chamada em processo'
+  }
+  exemplo.api.coleta -[dependencia]-> exemplo.api.notificacoes 'Convites' {
+    technology 'Chamada em processo'
+  }
+  exemplo.api.planos -[dependencia]-> exemplo.api.notificacoes 'Lembretes de prazo' {
+    technology 'Chamada em processo'
+  }
+  exemplo.api.atendimento -[dependencia]-> exemplo.api.notificacoes 'Avisos de andamento' {
+    technology 'Chamada em processo'
+  }
+
+  exemplo.web -> exemplo.api.coleta 'Dispara e acompanha a coleta' {
+    technology 'JSON sobre HTTPS'
+  }
+  exemplo.web -> exemplo.api.analise 'Revisa e aprova a análise' {
+    technology 'JSON sobre HTTPS'
+  }
+  exemplo.web -> exemplo.api.planos 'Gerencia os planos' {
+    technology 'JSON sobre HTTPS'
+  }
+  exemplo.web -> exemplo.api.cadastro 'Cadastra a estrutura' {
+    technology 'JSON sobre HTTPS'
+  }
+  exemplo.web -> exemplo.api.atendimento 'Trata as solicitações' {
+    technology 'JSON sobre HTTPS'
+  }
+  exemplo.web -> exemplo.api.identidade 'Entra e gerencia usuários' {
+    technology 'JSON sobre HTTPS'
+  }
+  exemplo.web -> exemplo.api.privacidade 'Aceita termos e política' {
+    technology 'JSON sobre HTTPS'
+  }
+  exemplo.app -> exemplo.api.coleta 'Envia as respostas' {
+    technology 'JSON sobre HTTPS'
+  }
+
+  exemplo.api.coleta -> exemplo.db 'Lê e grava o seu dado' {
+    technology 'SQL, com RLS'
+  }
+  exemplo.api.analise -> exemplo.db 'Lê e grava o seu dado' {
+    technology 'SQL, com RLS'
+  }
+  exemplo.api.planos -> exemplo.db 'Lê e grava o seu dado' {
+    technology 'SQL, com RLS'
+  }
+  exemplo.api.cadastro -> exemplo.db 'Lê e grava o seu dado' {
+    technology 'SQL, com RLS'
+  }
+  exemplo.api.atendimento -> exemplo.db 'Lê e grava o seu dado' {
+    technology 'SQL, com RLS'
+  }
+  exemplo.api.identidade -> exemplo.db 'Lê e grava o seu dado' {
+    technology 'SQL, com RLS'
+  }
+  exemplo.api.privacidade -> exemplo.db 'Lê e grava o seu dado' {
+    technology 'SQL, com RLS'
+  }
+  exemplo.api.auditoria -> exemplo.db 'Grava a trilha' {
+    technology 'SQL, append-only'
+  }
+  exemplo.api.notificacoes -> exemplo.db 'Grava os envios' {
+    technology 'SQL, com RLS'
+  }
+  exemplo.api.analise -> exemplo.relatorios 'Pede o PDF da análise' {
+    technology 'HTTP interno'
+  }
+  exemplo.api.planos -> exemplo.relatorios 'Pede o PDF do plano' {
+    technology 'HTTP interno'
+  }
+  exemplo.api.planos -> objetos 'Guarda as evidências' {
+    technology 'SDK'
+  }
+  exemplo.api.analise -> ia 'Síntese e priorização' {
+    technology 'HTTPS'
+  }
+  exemplo.api.coleta -> ia 'Transcreve respostas por voz' {
+    technology 'HTTPS'
+  }
+  exemplo.api.notificacoes -> email 'Envia e-mail' {
+    technology 'HTTPS'
+  }
+  exemplo.api.notificacoes -> mensageria 'Envia mensagens' {
+    technology 'API REST'
+  }
+  exemplo.api.identidade -> sso 'Federa a autenticação (planejado)' {
+    #futuro
+    technology 'OIDC'
+  }
+
+  // Mapa de domínios do negócio. A seta lê-se "depende de"; a do domínio vizinho é fato
+  // registrado pela organização, sem integração.
+  dominios = dominio 'Domínios do negócio' {
+    description 'Espaço do problema: o que a organização faz, independente de como o software se divide.'
+    style {
+      color muted
+    }
+
+    coleta = dominio 'Coleta de dados' {
+      #principal
+      technology 'Domínio principal'
+      description 'Convites, formulários e respostas; agregação com piso mínimo de participantes.'
+      style {
+        color roxoPrincipal
+      }
+    }
+    analise = dominio 'Análise' {
+      #principal
+      technology 'Domínio principal'
+      description 'Achados priorizados a partir do que foi coletado.'
+      style {
+        color roxoPrincipal
+      }
+    }
+    planos = dominio 'Planos e acompanhamento' {
+      #principal
+      technology 'Domínio principal'
+      description 'Planos de ação, responsáveis, prazos, evidências e revisão.'
+      style {
+        color roxoPrincipal
+      }
+    }
+    cadastro = dominio 'Cadastro organizacional' {
+      #suporte
+      technology 'Domínio de suporte'
+      description 'Empresa, unidades, áreas, grupos e pessoas.'
+      style {
+        color verdeSuporte
+      }
+    }
+    atendimento = dominio 'Atendimento' {
+      #suporte
+      technology 'Domínio de suporte'
+      description 'Solicitações dos clientes e seu tratamento.'
+      style {
+        color verdeSuporte
+      }
+    }
+    identidade = dominio 'Identidade e acesso' {
+      #generico
+      technology 'Domínio genérico'
+      description 'Usuário, papel, sessão.'
+      style {
+        color cinzaGenerico
+      }
+    }
+    privacidade = dominio 'Privacidade e consentimento' {
+      #generico
+      technology 'Domínio genérico'
+      description 'Termos, política e aceite.'
+      style {
+        color cinzaGenerico
+      }
+    }
+    auditoria = dominio 'Registro de auditoria' {
+      #generico
+      technology 'Domínio genérico'
+      description 'Quem fez o quê e quando.'
+      style {
+        color cinzaGenerico
+      }
+    }
+    notificacoes = dominio 'Notificações' {
+      #generico
+      technology 'Domínio genérico'
+      description 'Avisos por e-mail e por mensageria.'
+      style {
+        color cinzaGenerico
+      }
+    }
+    rh = dominio 'Gestão de pessoas do cliente' {
+      technology 'Domínio vizinho'
+      description 'Sistemas de RH da empresa cliente; fornece a estrutura e as pessoas.'
+      style {
+        color areiaVizinho
+        border dashed
+      }
+    }
+  }
+
+  dominios.analise -[dependencia]-> dominios.coleta 'Recebe os dados agregados'
+  dominios.planos -[dependencia]-> dominios.analise 'Recebe os achados priorizados'
+  dominios.coleta -[dependencia]-> dominios.cadastro 'Público e recortes'
+  dominios.analise -[dependencia]-> dominios.cadastro 'Grupos analisados'
+  dominios.planos -[dependencia]-> dominios.cadastro 'Responsáveis e áreas'
+  dominios.atendimento -[dependencia]-> dominios.cadastro 'Empresa e solicitante'
+  dominios.privacidade -[dependencia]-> dominios.identidade 'Titular do aceite'
+  dominios.rh -[fato]-> dominios.cadastro 'Fornece estrutura e pessoas (importação)'
+}

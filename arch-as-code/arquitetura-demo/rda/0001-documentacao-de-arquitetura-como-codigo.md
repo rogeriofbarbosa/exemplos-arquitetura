@@ -7,6 +7,8 @@ informed: quem escreve especificações e quem consome a arquitetura (pessoas e 
 ---
 # RDA-0001: documentar a arquitetura como código, em texto versionado, junto das especificações
 
+> **Substituído em parte pelo [RDA-0002](0002-likec4-e-site-estatico-no-lugar-do-structurizr.md)** (1º de dezembro de 2026): o modelo C4 passou do Structurizr DSL para o LikeC4, e a documentação passou a ser exibida num site estático publicado, no lugar do Structurizr local. O resto desta decisão (arquitetura como código, em texto versionado) continua valendo. O texto abaixo é o registro original e não foi alterado.
+
 **Finalidade:** registrar a decisão sobre COMO a arquitetura da Plataforma Exemplo é descrita e mantida, com as alternativas e os critérios.
 
 **Identificador:** RDA-0001
@@ -26,7 +28,7 @@ informed: quem escreve especificações e quem consome a arquitetura (pessoas e 
 | Abrangência | toda a documentação de arquitetura; não altera código de produto |
 | Decisor com alçada | arquiteto responsável |
 | DDA, especificação, incidentes associados | DDA §6 e §15; índice em [`../README.md`](../README.md) |
-| Registros relacionados | nenhum anterior; é o primeiro RDA |
+| Registros relacionados | nenhum anterior; é o primeiro RDA. Substituído em parte pelo [RDA-0002](0002-likec4-e-site-estatico-no-lugar-do-structurizr.md) (ferramenta do C4 e visualizador) |
 | Data de reavaliação ou gatilho | surgir editor gráfico que devolva Structurizr DSL; segundo produto no mesmo repositório (modo multi-workspace); exigência de parceiro por formato específico |
 
 ## 1. Declaração objetiva da decisão

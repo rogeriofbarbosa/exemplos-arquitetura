@@ -1,0 +1,72 @@
+/* Documentos de arquitetura têm tabelas largas e diagramas: coluna de texto mais larga que o padrão. */
+:root {
+  --sl-content-width: 60rem;
+}
+
+/* Diagramas C4 embutidos no texto. */
+.sl-markdown-content figure.visao-c4 {
+  margin: 1.5rem 0;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 0.5rem;
+  overflow: hidden;
+  background: var(--sl-color-gray-7, var(--sl-color-black));
+}
+/* A área tem a proporção da visão (calculada no build): o espaço existe antes do diagrama carregar. */
+.sl-markdown-content figure.visao-c4 .visao-c4-area {
+  width: 100%;
+  max-height: 80vh;
+  min-height: 200px;
+  margin: 0;
+}
+.sl-markdown-content figure.visao-c4 .visao-c4-area > * {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: zoom-in;
+}
+.sl-markdown-content figure.visao-c4 figcaption {
+  margin: 0;
+  padding: 0.5rem 0.875rem;
+  border-top: 1px solid var(--sl-color-gray-5);
+  font-size: var(--sl-text-sm);
+  color: var(--sl-color-gray-2);
+}
+
+/* Página inicial: título e projetos lado a lado em telas largas; empilhados e compactos nas
+   estreitas. O Starlight dá ao título um espaço vertical generoso que empurrava os projetos para
+   fora da tela. */
+.sl-container:has(> .hero) .hero {
+  padding-block: 2rem 1.5rem;
+  /* Sem imagem no título: a coluna que o Starlight reserva para ela só estreitava o texto. */
+  grid-template-columns: minmax(0, 1fr);
+}
+.sl-container:has(> .hero) .hero h1 {
+  font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+}
+@media (min-width: 72rem) {
+  .sl-container:has(> .hero) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    column-gap: 3rem;
+    align-items: start;
+  }
+  .sl-container:has(> .hero) > .hero {
+    padding-block: 3rem;
+  }
+  .sl-container:has(> .hero) > .sl-markdown-content {
+    margin-top: 3rem;
+  }
+  .sl-container:has(> .hero) > footer {
+    grid-column: 1 / -1;
+  }
+  .sl-container:has(> .hero) .card-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Tabelas largas do DDA rolam na horizontal em vez de espremer o texto. */
+.sl-markdown-content table {
+  display: block;
+  overflow-x: auto;
+}

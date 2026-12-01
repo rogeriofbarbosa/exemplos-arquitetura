@@ -1,6 +1,6 @@
 # DDA: Documento de Descrição da Arquitetura da Plataforma Exemplo
 
-> **Exemplo ilustrativo.** A Plataforma Exemplo é fictícia: nomes, domínios, fornecedores, números e topologia são genéricos e servem para mostrar o método (C4 em Structurizr DSL, DDA no modelo de 23 seções, RDA no formato MADR ampliado, ArchiMate em PlantUML). Metas e valores aparecem como exemplo de preenchimento, não como medição.
+> **Exemplo ilustrativo.** A Plataforma Exemplo é fictícia: nomes, domínios, fornecedores, números e topologia são genéricos e servem para mostrar o método (C4 em LikeC4, DDA no modelo de 23 seções, RDA no formato MADR ampliado, ArchiMate em PlantUML). Metas e valores aparecem como exemplo de preenchimento, não como medição.
 >
 > Índice da coleção: [`../README.md`](../README.md).
 
@@ -24,7 +24,7 @@
 | Sistema de interesse | plataforma que conduz, para cada empresa cliente, um ciclo de coleta de dados, análise, plano de ação e relatório em PDF. Limites na §2.1 |
 | Linha de base descrita | AS-IS do código no branch principal de desenvolvimento |
 | Dono do produto e arquiteto responsável | papéis nomeados na organização |
-| Repositórios e artefatos oficiais | monorepo com `apps/` e `services/`; modelo [`../workspace.dsl`](../workspace.dsl); contrato HTTP em OpenAPI; schema do banco no ORM; RDAs em [`../rda/`](../rda/) |
+| Repositórios e artefatos oficiais | monorepo com `apps/` e `services/`; modelo C4 em [`../modelo/`](../modelo/); contrato HTTP em OpenAPI; schema do banco no ORM; RDAs em [`../rda/`](../rda/) |
 | Próxima revisão e gatilhos | toda entrega que toque contêiner, integração, dado ou fronteira de confiança |
 | Classificação e controle de acesso | interno; sem segredo neste documento |
 
@@ -92,7 +92,7 @@ Monólito modular: uma API em Node.js e TypeScript sobre PostgreSQL, multi-tenan
 
 O mapa de domínios do negócio separa principais, de suporte e genéricos. A palavra "contêiner" aqui é a do C4 (unidade executável ou de dados), não a do Docker, salvo quando dito.
 
-![Domínios](diagramas/c4/structurizr-Dominios.svg)
+![Domínios](diagramas/c4/dominios.png)
 
 ## 3. Requisitos arquiteturalmente significativos
 
@@ -166,12 +166,13 @@ O mapa de domínios do negócio separa principais, de suporte e genéricos. A pa
 | DEC-04 | link coletivo; credencial de uso único | credencial de uso único por convite | §10.2 | a registrar |
 | DEC-05 | fila externa; fila em PostgreSQL | PostgreSQL primeiro | §6, §14 | a registrar |
 | DEC-06 | ferramenta gráfica; texto versionado | texto | §15, §20 | [RDA-0001](../rda/0001-documentacao-de-arquitetura-como-codigo.md) |
+| DEC-07 | Structurizr (local, só `localhost`); LikeC4 com site estático publicado | LikeC4 e site estático | §15, §16, §20 | [RDA-0002](../rda/0002-likec4-e-site-estatico-no-lugar-do-structurizr.md) |
 
 ## 7. Visão de contexto (C4, nível 1)
 
-**Objetivo:** quem usa o sistema e com que sistemas externos ele fala. **Artefato:** gerado de [`../workspace.dsl`](../workspace.dsl).
+**Objetivo:** quem usa o sistema e com que sistemas externos ele fala. **Artefato:** gerado do modelo em [`../modelo/`](../modelo/).
 
-![Contexto](diagramas/c4/structurizr-Contexto.svg)
+![Contexto](diagramas/c4/contexto.png)
 
 | ID | Elemento externo | Papel | Dados trocados | Protocolo | Limite de confiança |
 |---|---|---|---|---|---|
@@ -185,9 +186,9 @@ O mapa de domínios do negócio separa principais, de suporte e genéricos. A pa
 
 ### 8.1 Contêineres de software
 
-![Contêineres](diagramas/c4/structurizr-Conteineres.svg)
+![Contêineres](diagramas/c4/conteineres.png)
 
-![Integrações da API](diagramas/c4/structurizr-Integracoes.svg)
+![Integrações da API](diagramas/c4/integracoes.png)
 
 | ID | Contêiner | Responsabilidade | Tecnologia | Interfaces | Código |
 |---|---|---|---|---|---|
@@ -199,11 +200,11 @@ O mapa de domínios do negócio separa principais, de suporte e genéricos. A pa
 
 ### 8.2 Componentes internos relevantes
 
-![Componentes de domínio](diagramas/c4/structurizr-DominiosComponentes.svg)
+![Componentes de domínio](diagramas/c4/dominiosComponentes.png)
 
-![Quem usa cada componente](diagramas/c4/structurizr-DominiosUso.svg)
+![Quem usa cada componente](diagramas/c4/dominiosUso.png)
 
-![O que cada componente usa fora da API](diagramas/c4/structurizr-DominiosIntegracoes.svg)
+![O que cada componente usa fora da API](diagramas/c4/dominiosIntegracoes.png)
 
 | ID | Componente | Responsabilidade | Dependências permitidas |
 |---|---|---|---|
@@ -287,7 +288,7 @@ sequenceDiagram
 
 ### 12.1 Topologia e ambientes
 
-![Produção](diagramas/c4/structurizr-Producao.svg)
+![Produção](diagramas/c4/producao.png)
 
 **Ambientes:** local (PostgreSQL em Docker, mesmo bootstrap de schema) e produção.
 **Fronteiras de rede:** banco em rede privada sem endpoint público; serviço de contêineres integrado à rede; bastion para operação manual; DNS e CDN na borda.
@@ -337,7 +338,7 @@ sequenceDiagram
 ## 15. Engenharia de entrega e evolução
 
 **Repositório:** monorepo com uma pasta por contêiner e uma para especificações e arquitetura.
-**Pipelines:** CI com build, testes e validação da documentação (modelo e links).
+**Pipelines:** CI com build, testes e validação da documentação (modelo e links); a documentação de arquitetura é publicada como site a cada mudança ([RDA-0002](../rda/0002-likec4-e-site-estatico-no-lugar-do-structurizr.md)).
 **Implantação:** imagem única publicada no serviço de contêineres; painel publicado na CDN; migrations antes do deploy quando aditivas.
 **Rollback:** redeploy da imagem anterior; migrations destrutivas não têm volta e se documentam como tal.
 **Ambientes de teste:** banco local do zero pelo bootstrap, com portões que abortam (schema, migrations, isolamento).
@@ -350,7 +351,7 @@ sequenceDiagram
 | VAL-02 | SEC-04 trilha íntegra | verificador da cadeia de hash | cadeia íntegra |
 | VAL-03 | RNF-06 suíte verde | testes de todos os contêineres | tudo verde |
 | VAL-04 | RNF-01 a RNF-03 | carga e exercício de recuperação | relatórios |
-| VAL-05 | modelo coerente | `structurizr.sh validate` e `inspect`; verificador de links | sem erro |
+| VAL-05 | modelo coerente | `likec4 validate` (no build do site, que falha com modelo inválido); verificador de links | sem erro |
 
 ## 17. Custos, capacidade e viabilidade operacional
 
@@ -380,12 +381,12 @@ sequenceDiagram
 
 | Viewpoint | Interessados e preocupações | Modelo / notação |
 |---|---|---|
-| VP-CTX | dono, parceiro, jurídico / fronteiras e terceiros | C4 contexto, `Contexto` |
-| VP-DOM | dono, arquiteto / áreas do negócio | mapa de domínios, `Dominios` |
-| VP-STR | arquiteto, agentes / responsabilidade | C4 níveis 2 e 3, `Conteineres`, `Integracoes`, `Dominios*` |
+| VP-CTX | dono, parceiro, jurídico / fronteiras e terceiros | C4 contexto, `contexto` |
+| VP-DOM | dono, arquiteto / áreas do negócio | mapa de domínios, `dominios` |
+| VP-STR | arquiteto, agentes / responsabilidade | C4 níveis 2 e 3, `conteineres`, `integracoes`, `dominios*` |
 | VP-RUN | operação, auditor / ordem e falhas | Mermaid (§9) |
 | VP-DAT | jurídico, auditor / propriedade e ciclo de vida | tabela DATA (§10) |
-| VP-DEP | operação, parceiro / implantação | C4 implantação, `Producao` |
+| VP-DEP | operação, parceiro / implantação | C4 implantação, `producao` |
 | VP-SEC | jurídico, auditor / ameaças e controles | matriz SEC e PRIV (§13) |
 | VP-MOT | auditor, parceiro / por que o sistema existe | ArchiMate motivação, [`motivacao.puml`](../archimate/motivacao.puml) |
 
@@ -408,9 +409,9 @@ sequenceDiagram
 | RF-01, PRIV-01 | DEC-04 | credencial de uso único | VAL-01 |
 | SEC-01 | DEC-02 | RLS e papéis | VAL-01 |
 | RF-05, SEC-02 | DEC-03 | pareamento | teste de pareamento |
-| RES-04 | DEC-06, RDA-0001 | pasta de arquitetura | VAL-05 |
+| RES-04 | DEC-06, DEC-07, RDA-0001, RDA-0002 | pasta de arquitetura e site publicado | VAL-05 |
 
-**Política de manutenção:** toda entrega que toque contêiner, integração, dado ou fronteira atualiza o `workspace.dsl` e este DDA na mesma mudança; decisão nova vira RDA pelo template antes do merge.
+**Política de manutenção:** toda entrega que toque contêiner, integração, dado ou fronteira atualiza o modelo (`modelo/*.c4`) e este DDA na mesma mudança; decisão nova vira RDA pelo template antes do merge.
 
 ## 22. Glossário, anexos e referências
 
@@ -434,4 +435,4 @@ sequenceDiagram
 - C4 model: https://c4model.com/diagrams
 - Michael Nygard, "Documenting Architecture Decisions" (2011): https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions
 - MADR 4.0.0: https://adr.github.io/madr/
-- Structurizr: https://docs.structurizr.com
+- LikeC4: https://likec4.dev

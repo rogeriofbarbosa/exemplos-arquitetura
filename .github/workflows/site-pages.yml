@@ -1,0 +1,64 @@
+# Publica no GitHub Pages o site de arquitetura (site/): DDA, RDAs e modelos em Markdown, com os
+# diagramas C4 interativos gerados dos modelos LikeC4. Os projetos publicados estão em
+# site/projetos.config.mjs; o build valida cada modelo e falha se algum estiver inválido.
+#
+# Pré-requisito, uma vez só: Settings → Pages → Build and deployment → Source: "GitHub Actions".
+name: Site de arquitetura no Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "arch-as-code/**"
+      - ".github/workflows/site-pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - id: pages
+        uses: actions/configure-pages@v6
+
+      - run: npm ci
+
+      - name: Validar os modelos e gerar o site
+        run: npm run build
+        env:
+          SITE_URL: ${{ steps.pages.outputs.origin }}
+          SITE_BASE: ${{ steps.pages.outputs.base_path }}
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5

@@ -1,0 +1,70 @@
+// Implantação: onde cada contêiner roda em produção (topologia genérica).
+
+deployment {
+  producao = ambiente 'Produção' {
+    navegador = no 'Navegador do usuário' {
+      technology 'Chrome, Safari, Firefox'
+      description 'Onde o painel web executa.'
+      webInst = instanceOf exemplo.web
+    }
+    aparelho = no 'Aparelho do participante' {
+      technology 'Android ou iOS'
+      description 'Onde o app executa; o convite abre o app pelo deep link.'
+      appInst = instanceOf exemplo.app
+    }
+    borda = no 'Borda' {
+      technology 'CDN e DNS'
+      description 'Serviços de borda gerenciados.'
+      cdn = infra 'CDN / hospedagem estática' {
+        technology 'CDN'
+        description 'Serve o bundle do painel e os arquivos de verificação do deep link.'
+      }
+      dns = infra 'DNS' {
+        technology 'DNS gerenciado'
+        description 'Resolve os domínios do painel e da API.'
+      }
+    }
+    nuvem = no 'Provedor de nuvem' {
+      technology 'Nuvem pública'
+      description 'Uma conta, uma região.'
+      conteineres = no 'Serviço gerenciado de contêineres' {
+        technology 'Containers gerenciados'
+        description 'Ingress HTTPS externo; escala horizontal.'
+        imagem = no 'Imagem da aplicação' {
+          technology 'Docker'
+          description 'Uma imagem: API e serviço de relatórios.'
+          apiInst = instanceOf exemplo.api
+          relatoriosInst = instanceOf exemplo.relatorios
+        }
+      }
+      pg = no 'PostgreSQL gerenciado' {
+        technology 'PostgreSQL gerenciado'
+        description 'Sem endpoint público: rede privada; acesso de operação só pelo bastion.'
+        dbInst = instanceOf exemplo.db
+      }
+      bastion = no 'Bastion' {
+        technology 'VM Linux'
+        description 'Acesso de operação manual ao banco, sob demanda.'
+        tunel = infra 'Túnel SSH' {
+          technology 'SSH'
+          description 'Abre uma porta local apontando para o banco.'
+        }
+      }
+      objetosInst = instanceOf objetos
+      iaInst = instanceOf ia
+    }
+
+    borda.cdn -> navegador.webInst 'Entrega o bundle' {
+      technology 'HTTPS'
+    }
+    borda.dns -> borda.cdn 'Aponta o domínio do painel' {
+      technology 'DNS'
+    }
+    borda.dns -> nuvem.conteineres.imagem.apiInst 'Aponta o domínio da API' {
+      technology 'DNS'
+    }
+    nuvem.bastion.tunel -> nuvem.pg.dbInst 'Acesso de operação manual' {
+      technology 'SSH'
+    }
+  }
+}

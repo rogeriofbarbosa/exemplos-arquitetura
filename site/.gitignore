@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.astro/
+# Gerados por scripts/preparar.mjs a cada build, a partir dos projetos: nunca editar.
+src/content/docs/
+public/
+.gerado/

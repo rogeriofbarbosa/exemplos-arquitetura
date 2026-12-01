@@ -12,8 +12,8 @@ informed: quem precisa saber depois
 > Copie este arquivo para `../rda/NNNN-titulo-curto.md` (quatro dígitos, o próximo número
 > livre) e apague este bloco de instruções.
 >
-> O bloco de metadados no topo é lido pelo Structurizr (importador `madr`) e alimenta o
-> índice do `README.md`: `status` e `date` são obrigatórios. Estados: `proposta`,
+> O bloco de metadados no topo é lido pelo site de arquitetura (vira o selo de estado no menu e a
+> tabela do registro no topo da página) e alimenta o índice do `README.md`: `status` e `date` são obrigatórios. Estados: `proposta`,
 > `em avaliação`, `aceita`, `rejeitada`, `descontinuada`, `substituída por RDA-NNNN`. Mudou o estado,
 > edita o bloco e o histórico da §0.1 na MESMA mudança. Sem travessão à inglesa: vírgula,
 > dois-pontos ou parênteses.
@@ -134,7 +134,7 @@ Pesos só se fizerem sentido, com quem os aprovou e como foram calibrados. Crit�
 
 | Aspecto | Mudança resultante | Artefato a alterar | Responsável |
 |---|---|---|---|
-| Componentes e fronteiras | | DDA §8, `workspace.dsl` | |
+| Componentes e fronteiras | | DDA §8, modelo (`modelo/*.c4`) | |
 | Dados e consistência | | DDA §10, schema, migration | |
 | Contratos e eventos | | DDA §11, OpenAPI | |
 | Plataforma e operação | | DDA §12 a §14, infra, runbook | |
