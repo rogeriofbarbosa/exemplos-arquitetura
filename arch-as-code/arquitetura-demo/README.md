@@ -16,6 +16,7 @@ alternativas descartadas, está no [RDA-0001](rda/0001-documentacao-de-arquitetu
 | [`archimate/`](archimate/motivacao.puml) | as visões ArchiMate em PlantUML (`!include <archimate/Archimate>`) | pessoa ou agente |
 | [`templates/`](templates/dda.md) | os modelos de [DDA](templates/dda.md) e de [RDA](templates/rda.md) | copiar, não editar |
 | [`scripts/`](scripts/structurizr.sh) | subir o Structurizr, validar e gerar os diagramas | |
+| [`site/`](site/index.html) | página de entrada dos [diagramas online](https://rogeriofbarbosa.github.io/exemplos-arquitetura/): menu das visões, lido do workspace exportado, ao lado do visualizador oficial do Structurizr | publicada pelo [workflow](../../.github/workflows/structurizr-pages.yml) |
 
 **Nenhum `README.md` dentro de `dda/` ou `rda/`**: o Structurizr importa todo Markdown dessas
 pastas como seção ou como decisão.

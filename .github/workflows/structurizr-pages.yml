@@ -2,6 +2,8 @@
 #
 # Usa o export "static" da imagem oficial structurizr/structurizr (a mesma de scripts/structurizr.sh).
 # Esse export leva SÓ os diagramas: o DDA e os RDAs continuam sendo lidos no próprio GitHub.
+# Como o visualizador oficial não tem menu, a raiz do site é arquitetura-demo/site/index.html, que
+# lista as visões (lidas do próprio workspace exportado) e embute o visualizador, em /diagramas.
 #
 # Pré-requisito, uma vez só: Settings → Pages → Build and deployment → Source: "GitHub Actions".
 name: Diagramas Structurizr no Pages
@@ -11,6 +13,7 @@ on:
     branches: [main]
     paths:
       - "arch-as-code/arquitetura-demo/workspace.dsl"
+      - "arch-as-code/arquitetura-demo/site/**"
       - ".github/workflows/structurizr-pages.yml"
   workflow_dispatch:
 
@@ -38,17 +41,20 @@ jobs:
           docker run --rm -v "$GITHUB_WORKSPACE/$MODELO":/usr/local/structurizr:ro "$IMAGEM" \
             validate -workspace /usr/local/structurizr/workspace.dsl
 
-      - name: Exportar o site estático
+      - name: Exportar o visualizador e montar a página de entrada
         run: |
-          mkdir -p "$RUNNER_TEMP/site"
+          # Visualizador oficial em /diagramas; página com o menu das visões (site/) na raiz.
+          mkdir -p "$RUNNER_TEMP/site/diagramas"
           # A imagem roda como o usuário 65532; a pasta é do usuário do runner. Sem isto, o export
           # falha com AccessDeniedException no Linux (no Docker Desktop do macOS não aparece).
-          chmod a+rwx "$RUNNER_TEMP/site"
+          chmod a+rwx "$RUNNER_TEMP/site/diagramas"
           docker run --rm \
             -v "$GITHUB_WORKSPACE/$MODELO":/usr/local/structurizr:ro \
-            -v "$RUNNER_TEMP/site":/out \
+            -v "$RUNNER_TEMP/site/diagramas":/out \
             "$IMAGEM" export -workspace /usr/local/structurizr/workspace.dsl -format static -output /out
-          test -f "$RUNNER_TEMP/site/index.html"
+          test -f "$RUNNER_TEMP/site/diagramas/index.html"
+          test -f "$RUNNER_TEMP/site/diagramas/workspace.js"
+          cp -R "$GITHUB_WORKSPACE/$MODELO/site/." "$RUNNER_TEMP/site/"
 
       - uses: actions/configure-pages@v6
 
